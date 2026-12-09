@@ -74,8 +74,10 @@
         </DelphiCompile>
         <DCCReference Include="..\SSO.Interfaces.pas"/>
         <DCCReference Include="..\SSO.Secur32.pas"/>
+        <DCCReference Include="..\SSO.NetAPI32.pas"/>
         <DCCReference Include="SSO.Tests.WindowsNames.pas"/>
         <DCCReference Include="SSO.Secur32.Test.pas"/>
+        <DCCReference Include="SSO.NetAPI32.Test.pas"/>
         <BuildConfiguration Include="Base">
             <Key>Base</Key>
         </BuildConfiguration>

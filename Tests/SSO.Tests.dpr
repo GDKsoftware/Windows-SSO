@@ -12,8 +12,10 @@ uses
   DUnitX.Loggers.Xml.NUnit,
   SSO.Interfaces in '..\SSO.Interfaces.pas',
   SSO.Secur32 in '..\SSO.Secur32.pas',
+  SSO.NetAPI32 in '..\SSO.NetAPI32.pas',
   SSO.Tests.WindowsNames in 'SSO.Tests.WindowsNames.pas',
-  SSO.Secur32.Test in 'SSO.Secur32.Test.pas';
+  SSO.Secur32.Test in 'SSO.Secur32.Test.pas',
+  SSO.NetAPI32.Test in 'SSO.NetAPI32.Test.pas';
 
 begin
   try
