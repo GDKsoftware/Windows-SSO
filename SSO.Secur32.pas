@@ -25,7 +25,7 @@ uses
 const
   NameUserPrincipal      = 8;
 
-function GetUserNameEx(NameFormat: DWORD; lpNameBuffer: LPSTR; var nSize: ULONG): BOOL; stdcall; external 'secur32.dll' name 'GetUserNameExA';
+function GetUserNameEx(NameFormat: DWORD; lpNameBuffer: LPSTR; var nSize: ULONG): ByteBool; stdcall; external 'secur32.dll' name 'GetUserNameExA';
 
 function TSSOSecur32Query.TryGetUserNameExString(const ANameFormat: DWORD; var UPN: string): Boolean;
 var
