@@ -9,6 +9,8 @@ type
   TSSONetAPI32Query = class(TInterfacedObject, ISSOQuery)
   private
     FLastError: string;
+
+    function TryGetLogonUser(out Username: string; out Domain: string): Boolean;
   public
     function TryGetUsername(var Username: string; var Domain: string): Boolean;
 
@@ -34,7 +36,7 @@ type
 
   PUserInfo = ^TUserInfo;
 
-function TryGetUPNViaNetApi(var UPN: string): Boolean;
+function TSSONetAPI32Query.TryGetLogonUser(out Username: string; out Domain: string): Boolean;
 var
   Userinfo: PUserInfo;
 begin
@@ -43,7 +45,8 @@ begin
   if NetWkstaUserGetInfo(nil, 1, Pointer(Userinfo)) = 0 then
   begin
     try
-      UPN := WideCharToString(Userinfo^.UserName);
+      Username := WideCharToString(Userinfo^.UserName);
+      Domain := WideCharToString(Userinfo^.DomainName);
 
       Result := True;
     finally
@@ -59,16 +62,22 @@ end;
 
 function TSSONetAPI32Query.TryGetUsername(var Username, Domain: string): Boolean;
 var
-  UPN: string;
+  LogonUsername: string;
+  LogonDomain: string;
 begin
   Result := False;
 
-  if TryGetUPNViaNetApi(UPN) then
+  if TryGetLogonUser(LogonUsername, LogonDomain) then
   begin
-    Result := TUPN.TryToSplit(UPN, Username, Domain);
-    if not Result then
+    Result := (LogonUsername <> '') and (LogonDomain <> '');
+    if Result then
     begin
-      FLastError := 'UPN format not recognized: ' + UPN;
+      Username := LogonUsername;
+      Domain := LogonDomain;
+    end
+    else
+    begin
+      FLastError := 'NetWkstaUserGetInfo returned no user name or logon domain';
     end;
   end
   else
