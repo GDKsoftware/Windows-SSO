@@ -6,6 +6,15 @@ uses
   System.SysUtils;
 
 type
+  {$SCOPEDENUMS ON}
+  TUserNameSource = (
+    None,
+    SecurityAPI,
+    NetworkAPI,
+    EnvironmentVariables
+  );
+  {$SCOPEDENUMS OFF}
+
   IWindowsUserInfo = interface
     ['{D90A9307-35E5-49C0-89A0-333D8CBE64FE}']
 
@@ -13,6 +22,7 @@ type
     function Domain: string;
     function FullQualifiedUserName: string;
     function UserFound: Boolean;
+    function Source: TUserNameSource;
   end;
 
   ISingleSignOn = interface

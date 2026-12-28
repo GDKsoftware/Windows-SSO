@@ -1,12 +1,15 @@
 # Delphi Windows Single Sign-On (SSO) Library
 
-A lightweight Delphi library for retrieving Windows user authentication information without requiring credentials. The library provides a reliable way to get the currently logged-in Windows user's details with automatic fallback mechanisms.
+A lightweight Delphi library that looks up the name of the Windows user who runs your application, without asking for credentials. It asks Windows in the application's own process and has a fallback when the first lookup fails.
+
+The library identifies the user; it does not authenticate. Read [What the name proves](#what-the-name-proves) before you use the name to decide what someone may see or do.
 
 ## Features
 
-- **Multiple Authentication Methods**: Uses Windows Security API with automatic fallback to Network API
+- **Multiple Lookup Methods**: Uses Windows Security API with automatic fallback to Network API
 - **Zero User Interaction**: Retrieves user information without prompting for credentials
-- **Flexible Fallback Modes**: Choose between strict authentication or always returning a result
+- **Flexible Fallback Modes**: Accept names from Windows only (default), or also from environment variables
+- **Reported Source**: Every result says which lookup method the name comes from
 - **Clean Interface Design**: Simple, intuitive API with proper interface-based architecture
 - **Cross-Platform Support**: Works with both Win32 and Win64 applications
 - **No External Dependencies**: Uses only Windows system DLLs (secur32.dll, netapi32.dll)
@@ -25,6 +28,7 @@ The easiest way to get the current Windows user:
 
 ```pascal
 uses
+  SSO.Interfaces,
   SSO.SingleSignOn;
 
 procedure GetCurrentUser;
@@ -40,9 +44,22 @@ begin
 end;
 ```
 
+`CheckUser` accepts a name from the Windows APIs only. Pass a fallback mode as the first argument to also accept a name from environment variables:
+
+```pascal
+TSimpleSingleSignOn.CheckUser(TFallbackMode.AlwaysReturnSomething,
+  procedure(UserInfo: IWindowsUserInfo)
+  begin
+    if UserInfo.Source = TUserNameSource.EnvironmentVariables then
+      ShowMessage('Name from environment variables: ' + UserInfo.FullQualifiedUserName);
+  end);
+```
+
+`TSingleSignOn.Create` takes the same optional fallback mode.
+
 ### Advanced Usage
 
-For more control over the authentication process:
+For more control over the lookup:
 
 ```pascal
 uses
@@ -76,26 +93,31 @@ end;
 ### Main Interfaces
 
 #### `IWindowsUserInfo`
-Contains the authenticated user's information:
+Contains the information of the user who runs the application:
 - `Username: string` - The user's login name
 - `Domain: string` - The Windows domain name
 - `FullQualifiedUserName: string` - Full UPN (user@domain or domain\user format)
 - `UserFound: Boolean` - Indicates if user information was successfully retrieved
+- `Source: TUserNameSource` - The lookup method the name comes from: `SecurityAPI`, `NetworkAPI`, `EnvironmentVariables`, or `None` when no user was found
 
 #### `ISSOComposite`
-Main interface for authentication:
+Main interface for the lookup:
 - `SetFallbackMode(Mode: TFallbackMode)` - Configure fallback behavior
 - `GetUPN: string` - Get user principal name (raises exception if not found)
 - `GetUserInfo: IWindowsUserInfo` - Get complete user information
 
 ### Fallback Modes
 
-- `TFallbackMode.Minimal` - Throws exception if primary methods fail (default)
-- `TFallbackMode.AlwaysReturnSomething` - Falls back to environment variables if needed
+- `TFallbackMode.Minimal` - Uses the Windows APIs only (default). When both fail, `UserFound` is `False`, `Source` is `None` and `GetUPN` raises `ESSOException`
+- `TFallbackMode.AlwaysReturnSomething` - Falls back to environment variables when both Windows APIs fail. A result needs a user name and a domain; when either is missing, `UserFound` is `False`
 
-## Authentication Methods
+`Minimal` is the default of `TSSOWindows`, `TSingleSignOn` and `TSimpleSingleSignOn.CheckUser`.
 
-The library attempts authentication in the following order:
+Whoever starts the application sets its environment variables. Check `Source` and treat a name from `EnvironmentVariables` as a display value, never as proof of who the user is.
+
+## Lookup Methods
+
+The library tries the lookup methods in the following order:
 
 1. **Windows Security API (Secur32.dll)**
    - Primary method using `GetUserNameEx`
@@ -107,7 +129,23 @@ The library attempts authentication in the following order:
 
 3. **Environment Variables** (optional)
    - Only used when `AlwaysReturnSomething` mode is enabled
-   - Reads from `USERNAME` and `USERDOMAIN` environment variables
+   - Reads from the `USERNAME` environment variable, and `USERDNSDOMAIN` or else `USERDOMAIN`
+
+## What the name proves
+
+All lookup methods run inside your application's process, on the user's machine. The result is the name of the Windows account that runs the application, as that machine reports it. No domain controller or server confirms it to your application.
+
+That is enough to:
+
+- Preselect or look up the application user on a machine and in a network you manage
+- Skip a login screen where Windows permissions or database permissions of that same Windows account already protect the data
+
+It is not enough to:
+
+- Authenticate a user to a server or a shared database. The client sends a name, and a client can send any name. A server has to establish the identity itself, for example with Windows integrated authentication (SSPI/Negotiate, or a trusted database connection) on the server side
+- Tell apart two accounts with the same name on different machines or domains. A local account reports the computer name as its domain, and a computer or domain can carry any name
+
+The lookup methods report the domain in different forms: the Security API gives the UPN suffix (`contoso.com`), the Network API the logon domain (`CONTOSO`), the environment variables the DNS or NetBIOS name. Store and compare the exact value of the method you rely on; a comparison that ignores the domain or accepts any form matches more accounts than the one you mean.
 
 ## Example Application
 

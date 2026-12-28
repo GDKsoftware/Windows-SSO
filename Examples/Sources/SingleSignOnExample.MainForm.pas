@@ -41,13 +41,16 @@ begin
   SingleSignOn.CheckUser(
     procedure(UserInfo: IWindowsUserInfo)
     begin
-      // At this place you can add your own authentication or display code
+      // At this place you can add your own lookup or display code
       if UserInfo.UserFound then
 
         // Check if the username and domain corresponds with the input fields
         // Most common is to store the Fully Qualifield User Name for each user in your application
         // In that case you can find your user using SQL (for example):
         //   "SELECT * FROM User WHERE FullyQualifiedName = :UserInfoFQN"
+        // The name tells which Windows account runs this application on this machine.
+        // It selects the application user; it does not prove the identity to a server
+        // or a shared database, which has to authenticate the connection itself.
 
         if (UserInfo.Username = edUsername.Text) and
            (UserInfo.Domain = edDomain.Text) then
@@ -66,7 +69,7 @@ begin
   TSimpleSingleSignOn.CheckUser(
     procedure(UserInfo: IWindowsUserInfo)
     begin
-      // At this place you can add your own authentication or display code
+      // At this place you can add your own lookup or display code
       // Or you can use the info to link it with the application's user info
       DisplayUserInfo(UserInfo);
 
