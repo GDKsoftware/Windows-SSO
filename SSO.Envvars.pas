@@ -26,14 +26,22 @@ begin
 end;
 
 function TSSOEnvvarsQuery.TryGetUsername(var Username: string; var Domain: string): Boolean;
+var
+  EnvironmentUsername: string;
+  EnvironmentDomain: string;
 begin
-  Username := GetEnvironmentVariable('USERNAME');
+  EnvironmentUsername := GetEnvironmentVariable('USERNAME');
 
-  Domain := GetEnvironmentVariable('USERDNSDOMAIN');
-  if Domain = '' then
-    Domain := GetEnvironmentVariable('USERDOMAIN');
+  EnvironmentDomain := GetEnvironmentVariable('USERDNSDOMAIN');
+  if EnvironmentDomain.Trim.IsEmpty then
+    EnvironmentDomain := GetEnvironmentVariable('USERDOMAIN');
 
-  Result := True;
+  Result := not EnvironmentUsername.Trim.IsEmpty and not EnvironmentDomain.Trim.IsEmpty;
+  if Result then
+  begin
+    Username := EnvironmentUsername;
+    Domain   := EnvironmentDomain;
+  end;
 end;
 
 end.

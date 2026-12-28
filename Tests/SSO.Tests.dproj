@@ -75,9 +75,17 @@
         <DCCReference Include="..\SSO.Interfaces.pas"/>
         <DCCReference Include="..\SSO.Secur32.pas"/>
         <DCCReference Include="..\SSO.NetAPI32.pas"/>
+        <DCCReference Include="..\SSO.Envvars.pas"/>
+        <DCCReference Include="..\SSO.WindowsUserInfo.pas"/>
+        <DCCReference Include="..\SSO.Windows.pas"/>
+        <DCCReference Include="..\SSO.SingleSignOn.pas"/>
         <DCCReference Include="SSO.Tests.WindowsNames.pas"/>
+        <DCCReference Include="SSO.Tests.FixedQuery.pas"/>
         <DCCReference Include="SSO.Secur32.Test.pas"/>
         <DCCReference Include="SSO.NetAPI32.Test.pas"/>
+        <DCCReference Include="SSO.Envvars.Tests.pas"/>
+        <DCCReference Include="SSO.Windows.Tests.pas"/>
+        <DCCReference Include="SSO.SingleSignOn.Tests.pas"/>
         <BuildConfiguration Include="Base">
             <Key>Base</Key>
         </BuildConfiguration>

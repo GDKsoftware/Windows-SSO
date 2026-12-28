@@ -9,14 +9,15 @@ type
   private
     FUsername: string;
     FDomain: string;
-    FUserFound: Boolean;
+    FSource: TUserNameSource;
   public
-    constructor Create(const Username, Domain: string; const UserFound: Boolean);
+    constructor Create(const Username: string; const Domain: string; const Source: TUserNameSource);
 
     function FullQualifiedUserName: string;
     function Username: string;
     function Domain: string;
     function UserFound: Boolean;
+    function Source: TUserNameSource;
   end;
 
 implementation
@@ -24,13 +25,13 @@ implementation
 
 { TWindowsUserInfo }
 
-constructor TWindowsUserInfo.Create(const Username, Domain: string; const UserFound: Boolean);
+constructor TWindowsUserInfo.Create(const Username: string; const Domain: string; const Source: TUserNameSource);
 begin
   inherited Create;
 
-  FUsername  := Username;
-  FDomain    := Domain;
-  FUserFound := UserFound;
+  FUsername := Username;
+  FDomain   := Domain;
+  FSource   := Source;
 end;
 
 function TWindowsUserInfo.Domain: string;
@@ -43,9 +44,14 @@ begin
   Result := TUPN.Format(FUsername, FDomain);
 end;
 
+function TWindowsUserInfo.Source: TUserNameSource;
+begin
+  Result := FSource;
+end;
+
 function TWindowsUserInfo.UserFound: Boolean;
 begin
-  Result := FUserFound;
+  Result := (FSource <> TUserNameSource.None);
 end;
 
 function TWindowsUserInfo.Username: string;
